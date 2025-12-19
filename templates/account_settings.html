@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings - CharityHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --bg-primary: #0f0f13;
+            --bg-secondary: #1a1a23;
+            --bg-card: #23232d;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gold: #f59e0b;
+        }
+
+        html, body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        /* Header Styles */
+        header {
+            padding: 25px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            color: var(--accent-primary);
+            font-size: 28px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 0;
+        }
+
+        nav a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--text-primary);
+        }
+
+        nav a:hover:after {
+            width: 100%;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-bar {
+            position: relative;
+        }
+
+        .search-bar input {
+            padding: 10px 15px 10px 40px;
+            border-radius: 20px;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--accent-primary);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-icon:hover {
+            transform: scale(1.05);
+        }
+
+        /* Sidebar */
+        .profile-sidebar {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100vh;
+            background: var(--bg-card);
+            z-index: 1000;
+            padding: 30px;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.5);
+            transition: right 0.4s ease;
+            overflow-y: auto;
+        }
+
+        .profile-sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .close-sidebar {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .close-sidebar:hover {
+            color: var(--text-primary);
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .verified-badge {
+            color: var(--accent-primary);
+            font-size: 14px;
+        }
+
+        .user-email {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white !important;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626 !important;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 40px 0;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--accent-primary);
+        }
+
+        /* Settings Layout */
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .settings-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Settings Sidebar */
+        .settings-sidebar {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            height: fit-content;
+        }
+
+        .settings-nav {
+            list-style: none;
+        }
+
+        .settings-nav li {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .settings-nav li:last-child {
+            border-bottom: none;
+        }
+
+        .settings-nav a {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .settings-nav a:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .settings-nav a.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .settings-nav i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Settings Content */
+        .settings-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .settings-section {
+            margin-bottom: 40px;
+        }
+
+        .settings-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        .section-description {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .form-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .form-hint {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: #2a2a35;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Notification Settings */
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-info {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .notification-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-secondary);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--accent-primary);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Security Items */
+        .security-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .security-item:last-child {
+            border-bottom: none;
+        }
+
+        .security-info {
+            flex: 1;
+        }
+
+        .security-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .security-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .security-status {
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-inactive {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-title i {
+            color: var(--accent-primary);
+        }
+
+        .modal-description {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1200;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* Form States */
+        .form-success {
+            border-color: var(--success) !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
+        }
+
+        .form-error {
+            border-color: var(--danger) !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+        }
+
+        .btn-loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Success Animation */
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .success-pulse {
+            animation: successPulse 0.6s ease-in-out;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            padding: 30px 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .search-bar {
+                order: 3;
+                width: 100%;
+            }
+            
+            .search-bar input {
+                width: 100%;
+            }
+            
+            .profile-section {
+                order: 2;
+            }
+            
+            .profile-sidebar {
+                width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .settings-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Profile Sidebar -->
+    <div class="profile-sidebar" id="profile-sidebar">
+        <div class="sidebar-header">
+            <h3>Your Profile</h3>
+            <div class="close-sidebar" id="close-sidebar">
+                <i class="fas fa-times"></i>
+            </div>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <h3 class="user-name" id="sidebarUserName">{{ session.name }} <span class="verified-badge"><i class="fas fa-check-circle"></i></span></h3>
+            <p class="user-email">{{ session.email }}</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li><a href="/dashboard/profile_details"><i class="fas fa-user-circle"></i> Profile Details</a></li>
+            <li><a href="#" class="active"><i class="fas fa-cog"></i> Account Settings</a></li>
+            <li><a href="/contact"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+            <li><a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('changePasswordModal')">&times;</span>
+            <h2 class="modal-title"><i class="fas fa-lock"></i> Change Password</h2>
+            <p class="modal-description">Enter your current password and set a new one.</p>
+            
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" class="form-input" id="currentPassword" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input type="password" class="form-input" id="newPassword" required>
+                    <div class="form-hint">Must be at least 8 characters long</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" class="form-input" id="confirmPassword" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="changePasswordBtn">
+                    <span id="changePasswordText">Update Password</span>
+                    <div class="loading" id="changePasswordLoading" style="display: none;"></div>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div id="deleteAccountModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('deleteAccountModal')">&times;</span>
+            <h2 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Delete Account</h2>
+            <p class="modal-description">This action cannot be undone. All your data, including donation history, will be permanently deleted.</p>
+            
+            <div class="form-group">
+                <label class="form-label">Enter your password to confirm</label>
+                <input type="password" class="form-input" id="deletePassword" required>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('deleteAccountModal')">
+                    Cancel
+                </button>
+                <button class="btn btn-danger" style="flex: 1;" onclick="deleteAccount()" id="deleteAccountBtn">
+                    <span id="deleteAccountText">Delete Account</span>
+                    <div class="loading" id="deleteAccountLoading" style="display: none;"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <a href="/dashboard/user" class="logo">
+                <i class="fas fa-hand-holding-heart logo-icon"></i>
+                CharityHub
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="/dashboard/user">All Campaigns</a></li>
+                    <li><a href="/emergency">Emergency Campaigns</a></li>
+                    <li><a href="/history">My Donations</a></li>
+                </ul>
+            </nav>
+            
+            <div class="profile-section">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search campaigns..." id="search-input">
+                </div>
+                
+                <div class="profile-icon" id="profile-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <h1 class="section-title">
+                <i class="fas fa-cog"></i> Account Settings
+            </h1>
+
+            <div class="settings-layout">
+                <!-- Settings Sidebar -->
+                <div class="settings-sidebar">
+                    <ul class="settings-nav">
+                        <li><a href="#profile" class="active" onclick="showSection('profile')">
+                            <i class="fas fa-user"></i> Profile Information
+                        </a></li>
+                        <li><a href="#notifications" onclick="showSection('notifications')">
+                            <i class="fas fa-bell"></i> Notifications
+                        </a></li>
+                        <li><a href="#security" onclick="showSection('security')">
+                            <i class="fas fa-shield-alt"></i> Security
+                        </a></li>
+                        <li><a href="#privacy" onclick="showSection('privacy')">
+                            <i class="fas fa-lock"></i> Privacy
+                        </a></li>
+                        <li><a href="#preferences" onclick="showSection('preferences')">
+                            <i class="fas fa-sliders-h"></i> Preferences
+                        </a></li>
+                    </ul>
+                </div>
+
+                <!-- Settings Content -->
+                <div class="settings-content">
+                    <!-- Profile Information Section -->
+                    <div id="profile-section" class="settings-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Profile Information</h2>
+                        </div>
+                        
+                        <p class="section-description">Update your personal information and how others see you on the platform.</p>
+                        
+                        <form id="profileForm">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-input" id="profileName" value="{{ session.name }}" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-input" value="{{ session.email }}" disabled>
+                                <div class="form-hint">Email cannot be changed. Contact support if needed.</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-input" id="profilePhone" placeholder="+91 1234567890">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Bio</label>
+                                <textarea class="form-input" id="profileBio" rows="4" placeholder="Tell us about yourself..."></textarea>
+                                <div class="form-hint">This will be visible on your public profile</div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                                <span id="saveProfileText">Save Changes</span>
+                                <div class="loading" id="saveProfileLoading" style="display: none;"></div>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Notifications Section -->
+                    <div id="notifications-section" class="settings-section" style="display: none;">
+                        <div class="section-header">
+                            <h2 class="section-title">Notification Preferences</h2>
+                        </div>
+                        
+                        <p class="section-description">Manage how and when you receive notifications from CharityHub.</p>
+                        
+                        <div class="notification-list">
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">Email Notifications</div>
+                                    <div class="notification-description">Receive updates about your donations and campaigns via email</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="emailNotifications" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">Campaign Updates</div>
+                                    <div class="notification-description">Get notified when campaigns you've supported have updates</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="campaignUpdates" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">New Campaign Alerts</div>
+                                    <div class="notification-description">Be the first to know about new campaigns in your preferred categories</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="newCampaignAlerts">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">Emergency Alerts</div>
+                                    <div class="notification-description">Receive immediate notifications for emergency campaigns</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="emergencyAlerts" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">Monthly Reports</div>
+                                    <div class="notification-description">Get a summary of your donation impact each month</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="monthlyReports" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" style="margin-top: 20px;" onclick="saveNotificationPreferences()" id="saveNotificationsBtn">
+                            <span id="saveNotificationsText">Save Preferences</span>
+                            <div class="loading" id="saveNotificationsLoading" style="display: none;"></div>
+                        </button>
+                    </div>
+
+                    <!-- Security Section -->
+                    <div id="security-section" class="settings-section" style="display: none;">
+                        <div class="section-header">
+                            <h2 class="section-title">Security Settings</h2>
+                        </div>
+                        
+                        <p class="section-description">Manage your account security and login preferences.</p>
+                        
+                        <div class="security-list">
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-title">Password</div>
+                                    <div class="security-description">Last changed 3 months ago</div>
+                                </div>
+                                <button class="btn btn-secondary" onclick="openModal('changePasswordModal')">
+                                    Change
+                                </button>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-title">Two-Factor Authentication</div>
+                                    <div class="security-description">Add an extra layer of security to your account</div>
+                                </div>
+                                <span class="security-status status-inactive">Inactive</span>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-title">Login Activity</div>
+                                    <div class="security-description">Last login was today at 14:30 from Chrome on Windows</div>
+                                </div>
+                                <button class="btn btn-secondary">
+                                    View All
+                                </button>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-title">Active Sessions</div>
+                                    <div class="security-description">1 active session</div>
+                                </div>
+                                <button class="btn btn-secondary">
+                                    Manage
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy Section -->
+                    <div id="privacy-section" class="settings-section" style="display: none;">
+                        <div class="section-header">
+                            <h2 class="section-title">Privacy Settings</h2>
+                        </div>
+                        
+                        <p class="section-description">Control how your information is shared and displayed.</p>
+                        
+                        <div class="notification-list">
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">Public Profile</div>
+                                    <div class="notification-description">Allow others to see your donation activity and profile</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="publicProfile" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">Show Donation Amounts</div>
+                                    <div class="notification-description">Display donation amounts on your public profile</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="showDonationAmounts">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">Email Visibility</div>
+                                    <div class="notification-description">Allow charities to contact you via email</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="emailVisibility">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="notification-item">
+                                <div class="notification-info">
+                                    <div class="notification-title">Data Sharing</div>
+                                    <div class="notification-description">Allow CharityHub to use anonymized data for analytics</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="dataSharing" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" style="margin-top: 20px;" onclick="savePrivacySettings()" id="savePrivacyBtn">
+                            <span id="savePrivacyText">Save Privacy Settings</span>
+                            <div class="loading" id="savePrivacyLoading" style="display: none;"></div>
+                        </button>
+                    </div>
+
+                    <!-- Preferences Section -->
+                    <div id="preferences-section" class="settings-section" style="display: none;">
+                        <div class="section-header">
+                            <h2 class="section-title">Account Preferences</h2>
+                        </div>
+                        
+                        <p class="section-description">Customize your CharityHub experience.</p>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Preferred Currency</label>
+                            <select class="form-input" id="preferredCurrency">
+                                <option value="INR" selected>Indian Rupee (₹)</option>
+                                <option value="USD">US Dollar ($)</option>
+                                <option value="EUR">Euro (€)</option>
+                                <option value="GBP">British Pound (£)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Language</label>
+                            <select class="form-input" id="preferredLanguage">
+                                <option value="en" selected>English</option>
+                                <option value="hi">Hindi</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Time Zone</label>
+                            <select class="form-input" id="timeZone">
+                                <option value="IST" selected>India Standard Time (IST)</option>
+                                <option value="EST">Eastern Standard Time (EST)</option>
+                                <option value="PST">Pacific Standard Time (PST)</option>
+                                <option value="GMT">Greenwich Mean Time (GMT)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <div class="notification-title">Marketing Emails</div>
+                                <div class="notification-description">Receive emails about new features and promotions</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="marketingEmails">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <div class="notification-title">Newsletter</div>
+                                <div class="notification-description">Get our monthly newsletter with impact stories</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="newsletter" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <button class="btn btn-primary" style="margin-top: 20px;" onclick="savePreferences()" id="savePreferencesBtn">
+                            <span id="savePreferencesText">Save Preferences</span>
+                            <div class="loading" id="savePreferencesLoading" style="display: none;"></div>
+                        </button>
+                        
+                        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                            <h3 style="margin-bottom: 15px; color: var(--danger);">Danger Zone</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                                Once you delete your account, there is no going back. Please be certain.
+                            </p>
+                            <button class="btn btn-danger" onclick="openModal('deleteAccountModal')">
+                                <i class="fas fa-trash"></i> Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2023 CharityHub. All rights reserved. Making the world a better place, one donation at a time.</p>
+    </footer>
+
+    <script>
+        // Profile sidebar functionality
+        const profileIcon = document.getElementById('profile-icon');
+        const profileSidebar = document.getElementById('profile-sidebar');
+        const closeSidebar = document.getElementById('close-sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function toggleSidebar() {
+            profileSidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        profileIcon.addEventListener('click', toggleSidebar);
+        closeSidebar.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+
+        // Toast notification function
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Settings section navigation
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.settings-section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Update active nav link
+            document.querySelectorAll('.settings-nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Modal functionality
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Profile form submission
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const saveBtn = document.getElementById('saveProfileBtn');
+            const saveText = document.getElementById('saveProfileText');
+            const loading = document.getElementById('saveProfileLoading');
+            const nameInput = document.getElementById('profileName');
+            
+            // Show loading state
+            saveText.style.display = 'none';
+            loading.style.display = 'inline-block';
+            saveBtn.disabled = true;
+            saveBtn.classList.add('btn-loading');
+            
+            try {
+                const response = await fetch('/update_profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: nameInput.value,
+                        phone: document.getElementById('profilePhone').value,
+                        bio: document.getElementById('profileBio').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast('Profile updated successfully!');
+                    // Update session name in the sidebar
+                    document.getElementById('sidebarUserName').innerHTML = `${nameInput.value} <span class="verified-badge"><i class="fas fa-check-circle"></i></span>`;
+                    // Add success animation
+                    saveBtn.classList.add('success-pulse');
+                    setTimeout(() => saveBtn.classList.remove('success-pulse'), 600);
+                } else {
+                    showToast(`Error: ${result.error}`, true);
+                    nameInput.classList.add('form-error');
+                    setTimeout(() => nameInput.classList.remove('form-error'), 2000);
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', true);
+            } finally {
+                // Reset button state
+                saveText.style.display = 'inline-block';
+                loading.style.display = 'none';
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('btn-loading');
+            }
+        });
+
+        // Change password form submission
+        document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const saveBtn = document.getElementById('changePasswordBtn');
+            const saveText = document.getElementById('changePasswordText');
+            const loading = document.getElementById('changePasswordLoading');
+            
+            const currentPassword = document.getElementById('currentPassword');
+            const newPassword = document.getElementById('newPassword');
+            const confirmPassword = document.getElementById('confirmPassword');
+            
+            // Reset error states
+            [currentPassword, newPassword, confirmPassword].forEach(input => {
+                input.classList.remove('form-error');
+            });
+            
+            if (newPassword.value !== confirmPassword.value) {
+                showToast('New passwords do not match.', true);
+                newPassword.classList.add('form-error');
+                confirmPassword.classList.add('form-error');
+                return;
+            }
+            
+            if (newPassword.value.length < 8) {
+                showToast('New password must be at least 8 characters long.', true);
+                newPassword.classList.add('form-error');
+                return;
+            }
+            
+            // Show loading state
+            saveText.style.display = 'none';
+            loading.style.display = 'inline-block';
+            saveBtn.disabled = true;
+            saveBtn.classList.add('btn-loading');
+            
+            try {
+                const response = await fetch('/change_password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        current_password: currentPassword.value,
+                        new_password: newPassword.value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast('Password changed successfully!');
+                    saveBtn.classList.add('success-pulse');
+                    setTimeout(() => {
+                        closeModal('changePasswordModal');
+                        this.reset();
+                        saveBtn.classList.remove('success-pulse');
+                    }, 600);
+                } else {
+                    showToast(`Error: ${result.error}`, true);
+                    currentPassword.classList.add('form-error');
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', true);
+            } finally {
+                // Reset button state
+                saveText.style.display = 'inline-block';
+                loading.style.display = 'none';
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('btn-loading');
+            }
+        });
+
+        // Save notification preferences
+        async function saveNotificationPreferences() {
+            const saveBtn = document.getElementById('saveNotificationsBtn');
+            const saveText = document.getElementById('saveNotificationsText');
+            const loading = document.getElementById('saveNotificationsLoading');
+            
+            // Show loading state
+            saveText.style.display = 'none';
+            loading.style.display = 'inline-block';
+            saveBtn.disabled = true;
+            saveBtn.classList.add('btn-loading');
+            
+            try {
+                const preferences = {
+                    email_notifications: document.getElementById('emailNotifications').checked,
+                    campaign_updates: document.getElementById('campaignUpdates').checked,
+                    new_campaign_alerts: document.getElementById('newCampaignAlerts').checked,
+                    emergency_alerts: document.getElementById('emergencyAlerts').checked,
+                    monthly_reports: document.getElementById('monthlyReports').checked
+                };
+                
+                const response = await fetch('/update_preferences', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(preferences)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast('Notification preferences saved!');
+                    saveBtn.classList.add('success-pulse');
+                    setTimeout(() => saveBtn.classList.remove('success-pulse'), 600);
+                } else {
+                    showToast(`Error: ${result.error}`, true);
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', true);
+            } finally {
+                // Reset button state
+                saveText.style.display = 'inline-block';
+                loading.style.display = 'none';
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('btn-loading');
+            }
+        }
+
+        // Save privacy settings
+        async function savePrivacySettings() {
+            const saveBtn = document.getElementById('savePrivacyBtn');
+            const saveText = document.getElementById('savePrivacyText');
+            const loading = document.getElementById('savePrivacyLoading');
+            
+            // Show loading state
+            saveText.style.display = 'none';
+            loading.style.display = 'inline-block';
+            saveBtn.disabled = true;
+            saveBtn.classList.add('btn-loading');
+            
+            try {
+                const privacySettings = {
+                    public_profile: document.getElementById('publicProfile').checked,
+                    show_donation_amounts: document.getElementById('showDonationAmounts').checked,
+                    email_visibility: document.getElementById('emailVisibility').checked,
+                    data_sharing: document.getElementById('dataSharing').checked
+                };
+                
+                const response = await fetch('/update_preferences', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(privacySettings)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast('Privacy settings saved!');
+                    saveBtn.classList.add('success-pulse');
+                    setTimeout(() => saveBtn.classList.remove('success-pulse'), 600);
+                } else {
+                    showToast(`Error: ${result.error}`, true);
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', true);
+            } finally {
+                // Reset button state
+                saveText.style.display = 'inline-block';
+                loading.style.display = 'none';
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('btn-loading');
+            }
+        }
+
+        // Save preferences
+        async function savePreferences() {
+            const saveBtn = document.getElementById('savePreferencesBtn');
+            const saveText = document.getElementById('savePreferencesText');
+            const loading = document.getElementById('savePreferencesLoading');
+            
+            // Show loading state
+            saveText.style.display = 'none';
+            loading.style.display = 'inline-block';
+            saveBtn.disabled = true;
+            saveBtn.classList.add('btn-loading');
+            
+            try {
+                const preferences = {
+                    currency: document.getElementById('preferredCurrency').value,
+                    language: document.getElementById('preferredLanguage').value,
+                    timezone: document.getElementById('timeZone').value,
+                    marketing_emails: document.getElementById('marketingEmails').checked,
+                    newsletter: document.getElementById('newsletter').checked
+                };
+                
+                const response = await fetch('/update_preferences', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(preferences)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast('Preferences saved!');
+                    saveBtn.classList.add('success-pulse');
+                    setTimeout(() => saveBtn.classList.remove('success-pulse'), 600);
+                } else {
+                    showToast(`Error: ${result.error}`, true);
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.', true);
+            } finally {
+                // Reset button state
+                saveText.style.display = 'inline-block';
+                loading.style.display = 'none';
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('btn-loading');
+            }
+        }
+
+        function deleteAccount() {
+            const password = document.getElementById('deletePassword').value;
+            const deleteBtn = document.getElementById('deleteAccountBtn');
+            const deleteText = document.getElementById('deleteAccountText');
+            const loading = document.getElementById('deleteAccountLoading');
+            
+            if (!password) {
+                showToast('Please enter your password to confirm account deletion.', true);
+                return;
+            }
+            
+            if (confirm('Are you absolutely sure? This action cannot be undone.')) {
+                // Show loading state
+                deleteText.style.display = 'none';
+                loading.style.display = 'inline-block';
+                deleteBtn.disabled = true;
+                
+                // Simulate API call (replace with actual API call)
+                setTimeout(() => {
+                    showToast('Account deletion request received. You will be logged out.');
+                    setTimeout(() => {
+                        window.location.href = '/logout';
+                    }, 2000);
+                }, 1500);
+            }
+        }
+
+        // Close modal if clicked outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // Load user data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // You can add code here to load existing user data from the server
+            // For example, fetch current profile data and populate the form
+            console.log('Account settings page loaded');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Successful - CharityHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --bg-primary: #0f0f13;
+            --bg-secondary: #1a1a23;
+            --bg-card: #23232d;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gold: #f59e0b;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .success-container {
+            background: var(--bg-card);
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .success-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .logo-icon {
+            color: var(--accent-primary);
+            font-size: 28px;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: var(--success);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.1);
+            margin: 0 auto 25px;
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .user-info {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .badge-donor {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--accent-primary);
+        }
+
+        .badge-charity {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--accent-secondary);
+        }
+
+        .status-message {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid var(--success);
+            text-align: left;
+        }
+
+        .status-message.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border-left-color: var(--warning);
+        }
+
+        .btn {
+            padding: 14px 30px;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .auto-redirect {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .countdown {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            position: relative;
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: var(--bg-secondary);
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            width: 33%;
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .step.active .step-icon {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .step.completed .step-icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .step-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .step.active .step-text {
+            color: var(--accent-primary);
+            font-weight: 500;
+        }
+
+        .step.completed .step-text {
+            color: var(--success);
+        }
+
+        @media (max-width: 600px) {
+            .success-container {
+                padding: 40px 25px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .steps {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .steps::before {
+                display: none;
+            }
+            
+            .step {
+                width: 100%;
+                flex-direction: row;
+                gap: 15px;
+                text-align: left;
+            }
+            
+            .step-icon {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="logo">
+            <i class="fas fa-hand-holding-heart logo-icon"></i>
+            CharityHub
+        </div>
+        
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        
+        <h1>Registration Successful!</h1>
+        
+        <p class="subtitle">Welcome to CharityHub! Your account has been created successfully.</p>
+        
+        <div class="user-info">
+            <div class="info-item">
+                <span class="info-label">Name:</span>
+                <span class="info-value">{{ name }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Email:</span>
+                <span class="info-value">{{ email }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Account Type:</span>
+                <span class="info-value">
+                    <span class="role-badge {% if role == 'charity' %}badge-charity{% else %}badge-donor{% endif %}">
+                        {{ role|title }}
+                    </span>
+                </span>
+            </div>
+        </div>
+        
+        {% if role == 'charity' %}
+            <div class="status-message pending">
+                <i class="fas fa-clock"></i> Your charity account is pending admin approval.
+            </div>
+            <p class="subtitle">
+                We've received your application and our team will review it shortly. 
+                You'll receive an email notification once your account is approved. 
+                This process typically takes 1-2 business days.
+            </p>
+        {% else %}
+            <div class="status-message">
+                <i class="fas fa-check-circle"></i> Your donor account is ready to use!
+            </div>
+            <p class="subtitle">
+                You can now login and start exploring campaigns, making donations, 
+                and tracking your impact on causes you care about.
+            </p>
+        {% endif %}
+        
+        <div class="steps">
+            <div class="step completed">
+                <div class="step-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <span class="step-text">Registration</span>
+            </div>
+            <div class="step {% if role == 'donor' %}completed{% else %}active{% endif %}">
+                <div class="step-icon">
+                    {% if role == 'donor' %}
+                        <i class="fas fa-check"></i>
+                    {% else %}
+                        <i class="fas fa-clock"></i>
+                    {% endif %}
+                </div>
+                <span class="step-text">
+                    {% if role == 'donor' %}Approved{% else %}Pending Approval{% endif %}
+                </span>
+            </div>
+            <div class="step {% if role == 'donor' %}active{% endif %}">
+                <div class="step-icon">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <span class="step-text">Get Started</span>
+            </div>
+        </div>
+        
+        <a href="/login" class="btn">
+            <i class="fas fa-sign-in-alt"></i> Go to Login
+        </a>
+        
+        <p class="auto-redirect">
+            <i class="fas fa-clock"></i>
+            Redirecting to login in <span class="countdown" id="countdown">8</span> seconds...
+        </p>
+    </div>
+
+    <script>
+        // Countdown timer for auto-redirect
+        let countdown = 8;
+        const countdownElement = document.getElementById('countdown');
+        
+        const timer = setInterval(() => {
+            countdown--;
+            countdownElement.textContent = countdown;
+            
+            if (countdown <= 0) {
+                clearInterval(timer);
+                window.location.href = '/login';
+            }
+        }, 1000);
+        
+        // Allow user to skip the wait
+        document.querySelector('.btn').addEventListener('click', () => {
+            clearInterval(timer);
+        });
+    </script>
+</body>
+</html>

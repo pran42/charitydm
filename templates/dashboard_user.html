@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - CharityHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        /* All the original CSS remains exactly the same */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --bg-primary: #0f0f13;
+            --bg-secondary: #1a1a23;
+            --bg-card: #23232d;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gold: #f59e0b;
+        }
+
+        html, body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        /* Header Styles */
+        header {
+            padding: 25px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            color: var(--accent-primary);
+            font-size: 28px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 0;
+        }
+
+        nav a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--text-primary);
+        }
+
+        nav a.active {
+            color: var(--text-primary);
+        }
+
+        nav a.active:after {
+            width: 100%;
+        }
+
+        nav a:hover:after {
+            width: 100%;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-bar {
+            position: relative;
+        }
+
+        .search-bar input {
+            padding: 10px 15px 10px 40px;
+            border-radius: 20px;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--accent-primary);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-icon:hover {
+            transform: scale(1.05);
+        }
+
+        /* Sidebar */
+        .profile-sidebar {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100vh;
+            background: var(--bg-card);
+            z-index: 1000;
+            padding: 30px;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.5);
+            transition: right 0.4s ease;
+            overflow-y: auto;
+        }
+
+        .profile-sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .close-sidebar {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .close-sidebar:hover {
+            color: var(--text-primary);
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .verified-badge {
+            color: var(--accent-primary);
+            font-size: 14px;
+        }
+
+        .user-email {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white !important;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626 !important;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 40px 0;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--accent-primary);
+        }
+
+        /* Campaign Cards */
+        .campaigns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .campaign-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .campaign-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .campaign-image {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .campaign-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .campaign-card:hover .campaign-image img {
+            transform: scale(1.05);
+        }
+
+        .campaign-badges {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-emergency {
+            background: var(--danger);
+            color: white;
+        }
+
+        .badge-category {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .campaign-content {
+            padding: 20px;
+        }
+
+        .campaign-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .campaign-charity {
+            color: var(--accent-primary);
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .campaign-description {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .campaign-stats {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 4px;
+        }
+
+        .stats-numbers {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .campaign-goal {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .campaign-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Campaign Likes Section */
+        .campaign-likes-section {
+            margin-top: 10px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .like-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .like-btn:hover {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .like-btn.liked {
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .like-count {
+            font-weight: bold;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* Filters */
+        .filters-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            position: relative;
+        }
+
+        .filter-select {
+            padding: 10px 40px 10px 15px;
+            border-radius: 8px;
+            border: none;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            appearance: none;
+            cursor: pointer;
+            min-width: 150px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--accent-primary);
+        }
+
+        .filter-group i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--text-secondary);
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-title i {
+            color: var(--accent-primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Enhanced Card Element Styling */
+        .card-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .card-visual {
+            background: linear-gradient(135deg, #3a3a4a, #2a2a3a);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            height: 180px;
+            transition: all 0.3s ease;
+        }
+
+        .card-visual::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .card-chip {
+            width: 40px;
+            height: 30px;
+            background: linear-gradient(135deg, #ffcc00, #ff9900);
+            border-radius: 5px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .card-number {
+            font-size: 18px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            color: white;
+        }
+
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .card-holder, .card-expiry {
+            font-size: 14px;
+        }
+
+        .card-logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 36px;
+            opacity: 0.8;
+            display: none;
+        }
+
+        .card-logo.visible {
+            display: block;
+        }
+
+        #card-element {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        /* Style the Stripe iframe to match your theme */
+        .StripeElement--focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            outline: none;
+        }
+
+        .StripeElement--invalid {
+            border-color: var(--danger);
+        }
+
+        .StripeElement--complete {
+            border-color: var(--success);
+        }
+
+        .card-errors {
+            color: var(--danger);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .btn-modal {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-modal:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Success Modal */
+        .success-icon {
+            text-align: center;
+            font-size: 60px;
+            color: var(--success);
+            margin: 20px 0;
+        }
+
+        .success-message {
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn-success {
+            background: var(--success);
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            background: #0d9669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            padding: 30px 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .campaigns-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .search-bar {
+                order: 3;
+                width: 100%;
+            }
+            
+            .search-bar input {
+                width: 100%;
+            }
+            
+            .profile-section {
+                order: 2;
+            }
+            
+            .campaigns-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-sidebar {
+                width: 300px;
+            }
+            
+            .filters-section {
+                flex-direction: column;
+            }
+            
+            .filter-select {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal-content {
+                padding: 20px;
+                margin: 5% auto;
+                width: 95%;
+            }
+            
+            .profile-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .card-visual {
+                height: 150px;
+                padding: 15px;
+            }
+            
+            .card-number {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Profile Sidebar -->
+    <div class="profile-sidebar" id="profile-sidebar">
+        <div class="sidebar-header">
+            <h3>Your Profile</h3>
+            <div class="close-sidebar" id="close-sidebar">
+                <i class="fas fa-times"></i>
+            </div>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <h3 class="user-name">{{ session.name }} <span class="verified-badge"><i class="fas fa-check-circle"></i></span></h3>
+            <p class="user-email">{{ session.email }}</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li><a href="/dashboard/profile_details"><i class="fas fa-user-circle"></i> Profile Details</a></li>
+            <li><a href="/account_settings"><i class="fas fa-cog"></i> Account Settings</a></li>
+            <li><a href="/contact"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+            <li><a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <a href="" class="logo">
+                <i class="fas fa-hand-holding-heart logo-icon"></i>
+                CharityHub
+            </a>
+            
+            <nav>
+                <ul>
+                    <li><a href="" class="active">All Campaigns</a></li>
+                    <li><a href="/emergency">Emergency Campaigns</a></li>
+                    <li><a href="/history">My Donations</a></li>
+                </ul>
+            </nav>
+            
+            <div class="profile-section">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search campaigns..." id="search-input">
+                </div>
+                
+                <div class="profile-icon" id="profile-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content - Simplified -->
+        <div class="dashboard-content">
+            <h1 class="section-title">
+                <i class="fas fa-user-circle"></i> Welcome, {{ session.name }}!
+            </h1>
+
+            <!-- All Campaigns Section Only -->
+            <h2 class="section-title">
+                <i class="fas fa-hand-holding-heart"></i> All Campaigns
+            </h2>
+            
+            <!-- Filters -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <select class="filter-select" id="category-filter">
+                        <option value="">All Categories</option>
+                        <option value="health">Health</option>
+                        <option value="education">Education</option>
+                        <option value="environment">Environment</option>
+                        <option value="animals">Animals</option>
+                        <option value="disaster">Disaster Relief</option>
+                        <option value="community">Community</option>
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                
+                <div class="filter-group">
+                    <select class="filter-select" id="sort-filter">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="most-funded">Most Funded</option>
+                        <option value="least-funded">Least Funded</option>
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+            
+            <div class="campaigns-grid" id="all-campaigns">
+                {% for c in campaigns %}
+                <div class="campaign-card" data-title="{{ c.title|lower }}" data-category="{{ c.category|lower }}" data-progress="{{ (c.raised_amount / c.goal_amount * 100) if c.goal_amount > 0 else 0 }}" data-raised="{{ c.raised_amount }}" data-goal="{{ c.goal_amount }}">
+                    <div class="campaign-image">
+                        {% if c.thumbnail_path %}
+                            <img src="/thumbnails/{{ c.thumbnail_path }}" alt="{{ c.title }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/350x200/23232d/94a3b8?text=No+Image" alt="No image">
+                        {% endif %}
+                        <div class="campaign-badges">
+                            {% if c.is_emergency %}
+                            <span class="badge badge-emergency">EMERGENCY</span>
+                            {% endif %}
+                            <span class="badge badge-category">{{ c.category }}</span>
+                        </div>
+                    </div>
+                    <div class="campaign-content">
+                        <h3 class="campaign-title">
+                            {{ c.title }}
+                        </h3>
+                        <span class="campaign-charity">{{ c.charity_name }}</span>
+                        <p class="campaign-description">{{ c.description }}</p>
+                        
+                        <div class="campaign-stats">
+                            <div class="progress-bar">
+                                <div class="progress" style="width: {{ (c.raised_amount / c.goal_amount * 100) if c.goal_amount > 0 else 0 }}%"></div>
+                            </div>
+                            <div class="stats-numbers">
+                                <span class="campaign-raised">₹{{ "%.2f"|format(c.raised_amount) }} raised</span>
+                                <span class="campaign-goal">of ₹{{ "%.2f"|format(c.goal_amount) }}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Campaign Likes Section -->
+                        <div class="campaign-likes-section">
+                            <button class="like-btn" id="like-btn-{{ c.id }}" onclick="toggleLike({{ c.id }}, event)">
+                                <i class="fas fa-heart"></i>
+                                <span class="like-count" id="like-count-{{ c.id }}">0</span>
+                            </button>
+                        </div>
+                        
+                        <div class="campaign-action">
+                            <span>{{ "%.1f"|format((c.raised_amount / c.goal_amount * 100) if c.goal_amount > 0 else 0) }}% funded</span>
+                            <button class="btn btn-primary" onclick="openDonationModal({{ c.id }}, '{{ c.title }}')">
+                                <i class="fas fa-donate"></i> Donate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: var(--text-secondary);">
+                    No active campaigns at the moment.
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2023 CharityHub. All rights reserved. Making the world a better place, one donation at a time.</p>
+    </footer>
+
+    <!-- Donation Modal -->
+    <div id="donationModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 class="modal-title"><i class="fas fa-donate"></i> Donate to <span id="campaignName"></span></h2>
+            
+            <form id="donation-amount-form">
+                <div class="form-group">
+                    <label class="form-label">Amount (₹)</label>
+                    <input type="number" id="donationAmount" class="form-input" min="1" step="0.01" placeholder="Enter amount" required>
+                </div>
+                <button type="button" class="btn-modal" onclick="processPayment()">Proceed to Payment</button>
+            </form>
+
+            <div id="payment-section" style="display: none;">
+                <div class="card-input-container">
+                    <div class="card-visual">
+                        <div class="card-chip"></div>
+                        <div class="card-number" id="card-number-display">**** **** **** ****</div>
+                        <div class="card-details">
+                            <div class="card-holder">CARD HOLDER</div>
+                            <div class="card-expiry">MM/YY</div>
+                        </div>
+                        <div class="card-logo" id="card-logo">
+                            <i class="fab fa-cc-visa"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="payment-form">
+                    <div class="form-group">
+                        <label class="form-label">Card Details</label>
+                        <div id="card-element"></div>
+                        <div id="card-errors" class="card-errors" role="alert"></div>
+                    </div>
+                    <button type="submit" class="btn-modal" id="donate-button">Donate Now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeSuccessModal()">&times;</span>
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="modal-title">Donation Successful!</h2>
+            
+            <div class="success-message">
+                <p>Thank you for your generous donation!</p>
+                <p>Your donation receipt has been sent to your email.</p>
+                <p>You can also download it now:</p>
+            </div>
+            
+            <a id="downloadReceiptLink" class="btn-success">
+                <i class="fas fa-download"></i> Download Receipt
+            </a>
+            <button class="btn-modal" onclick="closeSuccessModal()" style="margin-top: 15px; background: var(--bg-secondary);">
+                Continue Browsing
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Profile sidebar functionality
+        const profileIcon = document.getElementById('profile-icon');
+        const profileSidebar = document.getElementById('profile-sidebar');
+        const closeSidebar = document.getElementById('close-sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function toggleSidebar() {
+            profileSidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        profileIcon.addEventListener('click', toggleSidebar);
+        closeSidebar.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+
+        // Search functionality
+        const searchInput = document.getElementById('search-input');
+        const campaignCards = document.querySelectorAll('.campaign-card');
+
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            campaignCards.forEach(card => {
+                const title = card.getAttribute('data-title');
+                if (title.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Filter and Sort functionality
+        const categoryFilter = document.getElementById('category-filter');
+        const sortFilter = document.getElementById('sort-filter');
+        const campaignsGrid = document.getElementById('all-campaigns');
+
+        function filterAndSortCampaigns() {
+            const category = categoryFilter.value;
+            const sortBy = sortFilter.value;
+            
+            const cards = Array.from(campaignCards);
+            const visibleCards = [];
+            
+            // Filter by category
+            cards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                
+                if (!category || cardCategory === category) {
+                    card.style.display = 'block';
+                    visibleCards.push(card);
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Sort the visible cards
+            visibleCards.sort((a, b) => {
+                switch(sortBy) {
+                    case 'newest':
+                        // Use the original order (campaigns are rendered newest first)
+                        return 0;
+                        
+                    case 'oldest':
+                        // Reverse the original order
+                        return 1;
+                        
+                    case 'most-funded':
+                        const aProgress = parseFloat(a.getAttribute('data-progress'));
+                        const bProgress = parseFloat(b.getAttribute('data-progress'));
+                        return bProgress - aProgress; // Highest percentage first
+                        
+                    case 'least-funded':
+                        const aProgressLeast = parseFloat(a.getAttribute('data-progress'));
+                        const bProgressLeast = parseFloat(b.getAttribute('data-progress'));
+                        return aProgressLeast - bProgressLeast; // Lowest percentage first
+                        
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Re-append cards in sorted order
+            campaignsGrid.innerHTML = '';
+            visibleCards.forEach(card => {
+                campaignsGrid.appendChild(card);
+            });
+            
+            // Re-attach event listeners to the newly added cards
+            reattachEventListeners();
+        }
+
+        function reattachEventListeners() {
+            // Re-attach like functionality
+            const likeButtons = document.querySelectorAll('.like-btn');
+            
+            likeButtons.forEach(btn => {
+                const campaignId = btn.id.replace('like-btn-', '');
+                btn.setAttribute('onclick', `toggleLike(${campaignId}, event)`);
+                loadLikesStatus(campaignId);
+            });
+            
+            // Re-attach donation modal functionality
+            const donateButtons = document.querySelectorAll('.btn-primary');
+            donateButtons.forEach(button => {
+                const campaignId = button.getAttribute('onclick').match(/\d+/)[0];
+                const campaignTitle = button.closest('.campaign-card').querySelector('.campaign-title').textContent.trim();
+                button.setAttribute('onclick', `openDonationModal(${campaignId}, '${campaignTitle}')`);
+            });
+        }
+
+        categoryFilter.addEventListener('change', filterAndSortCampaigns);
+        sortFilter.addEventListener('change', filterAndSortCampaigns);
+
+        // Campaign Likes Functionality
+        // Load initial likes status for all campaigns
+        document.addEventListener('DOMContentLoaded', function() {
+            const campaigns = document.querySelectorAll('[id^="like-btn-"]');
+            campaigns.forEach(btn => {
+                const campaignId = btn.id.replace('like-btn-', '');
+                loadLikesStatus(campaignId);
+            });
+        });
+
+        function loadLikesStatus(campaignId) {
+            fetch(`/api/campaigns/${campaignId}/likes_status`)
+                .then(response => response.json())
+                .then(data => {
+                    const likeBtn = document.getElementById(`like-btn-${campaignId}`);
+                    const likeCount = document.getElementById(`like-count-${campaignId}`);
+                    
+                    likeCount.textContent = data.like_count;
+                    
+                    if (data.user_liked) {
+                        likeBtn.classList.add('liked');
+                    } else {
+                        likeBtn.classList.remove('liked');
+                    }
+                })
+                .catch(error => console.error('Error loading likes:', error));
+        }
+
+        function toggleLike(campaignId, event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            const likeBtn = document.getElementById(`like-btn-${campaignId}`);
+            const isLiked = likeBtn.classList.contains('liked');
+            
+            const endpoint = isLiked ? `/api/campaigns/${campaignId}/unlike` : `/api/campaigns/${campaignId}/like`;
+            
+            fetch(endpoint, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const likeCount = document.getElementById(`like-count-${campaignId}`);
+                        likeCount.textContent = data.like_count;
+                        
+                        if (data.liked) {
+                            likeBtn.classList.add('liked');
+                        } else {
+                            likeBtn.classList.remove('liked');
+                        }
+                    } else {
+                        alert(data.error);
+                    }
+                })
+                .catch(error => console.error('Error toggling like:', error));
+        }
+
+        // Donation modal functionality
+        let stripe = null;
+        let elements = null;
+        let cardElement = null;
+        let currentCampaignId = null;
+        let currentCampaignName = null;
+        let clientSecret = null;
+
+        function openDonationModal(campaignId, campaignName) {
+            currentCampaignId = campaignId;
+            currentCampaignName = campaignName;
+            document.getElementById('campaignName').textContent = campaignName;
+            document.getElementById('donationModal').style.display = 'block';
+            document.getElementById('payment-section').style.display = 'none';
+            document.getElementById('donation-amount-form').style.display = 'block';
+            
+            // Reset form
+            document.getElementById('donationAmount').value = '';
+        }
+
+        function closeModal() {
+            document.getElementById('donationModal').style.display = 'none';
+        }
+
+        function showSuccessModal(donationId) {
+            // Set the download link
+            document.getElementById('downloadReceiptLink').href = '/download_receipt/' + donationId;
+            // Show the modal
+            document.getElementById('successModal').style.display = 'block';
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').style.display = 'none';
+            location.reload(); // Refresh the page to show updated donations
+        }
+
+        function processPayment() {
+            const amount = document.getElementById('donationAmount').value;
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            // Show loading state
+            const button = document.querySelector('#donation-amount-form button');
+            button.disabled = true;
+            button.textContent = 'Processing...';
+
+            // Create payment intent
+            fetch('/create_payment_intent/' + currentCampaignId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    'amount': amount,
+                    'campaign_name': currentCampaignName
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                clientSecret = data.clientSecret;
+                
+                // Initialize Stripe if not already done
+                if (!stripe) {
+                    stripe = Stripe(data.publishableKey);
+                    elements = stripe.elements();
+                    
+                    // Customize the style of the card element
+                    const style = {
+                        base: {
+                            color: '#f8fafc',
+                            fontFamily: '"Inter", sans-serif',
+                            fontSmoothing: 'antialiased',
+                            fontSize: '16px',
+                            '::placeholder': {
+                                color: '#94a3b8'
+                            }
+                        },
+                        invalid: {
+                            color: '#ef4444',
+                            iconColor: '#ef4444'
+                        }
+                    };
+                    
+                    cardElement = elements.create('card', {style: style});
+                    cardElement.mount('#card-element');
+                    
+                    // Handle card errors
+                    cardElement.on('change', function(event) {
+                        const displayError = document.getElementById('card-errors');
+                        if (event.error) {
+                            displayError.textContent = event.error.message;
+                        } else {
+                            displayError.textContent = '';
+                        }
+                        
+                        // Update card visual based on card type
+                        updateCardVisual(event);
+                    });
+                }
+
+                // Show payment form
+                document.getElementById('donation-amount-form').style.display = 'none';
+                document.getElementById('payment-section').style.display = 'block';
+                button.disabled = false;
+                button.textContent = 'Proceed to Payment';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error processing payment: ' + error.message);
+                button.disabled = false;
+                button.textContent = 'Proceed to Payment';
+            });
+        }
+
+        // Update card visual based on card type
+        function updateCardVisual(event) {
+            const cardNumberDisplay = document.getElementById('card-number-display');
+            const cardLogo = document.getElementById('card-logo');
+            
+            // Reset card logo
+            cardLogo.className = 'card-logo';
+            
+            if (event.brand) {
+                // Update card logo based on brand
+                switch(event.brand) {
+                    case 'visa':
+                        cardLogo.innerHTML = '<i class="fab fa-cc-visa"></i>';
+                        cardLogo.classList.add('visible');
+                        break;
+                    case 'mastercard':
+                        cardLogo.innerHTML = '<i class="fab fa-cc-mastercard"></i>';
+                        cardLogo.classList.add('visible');
+                        break;
+                    case 'amex':
+                        cardLogo.innerHTML = '<i class="fab fa-cc-amex"></i>';
+                        cardLogo.classList.add('visible');
+                        break;
+                    case 'discover':
+                        cardLogo.innerHTML = '<i class="fab fa-cc-discover"></i>';
+                        cardLogo.classList.add('visible');
+                        break;
+                    case 'diners':
+                        cardLogo.innerHTML = '<i class="fab fa-cc-diners-club"></i>';
+                        cardLogo.classList.add('visible');
+                        break;
+                    case 'jcb':
+                        cardLogo.innerHTML = '<i class="fab fa-cc-jcb"></i>';
+                        cardLogo.classList.add('visible');
+                        break;
+                    default:
+                        cardLogo.classList.remove('visible');
+                }
+                
+                // Update card number display
+                if (event.value) {
+                    const formattedValue = event.value.replace(/\s+/g, '').replace(/(\d{4})/g, '$1 ').trim();
+                    cardNumberDisplay.textContent = formattedValue || '**** **** **** ****';
+                }
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('payment-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            
+            // Show loading state
+            const submitButton = document.getElementById('donate-button');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Processing...';
+            
+            const {error, paymentIntent} = await stripe.confirmCardPayment(clientSecret, {
+                payment_method: {
+                    card: cardElement,
+                }
+            });
+
+            if (error) {
+                document.getElementById('card-errors').textContent = error.message;
+                submitButton.disabled = false;
+                submitButton.textContent = 'Donate Now';
+            } else {
+                // Payment successful
+                fetch('/payment_success', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        paymentIntentId: paymentIntent.id,
+                        amount: paymentIntent.amount,
+                        campaignId: currentCampaignId
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        closeModal();
+                        showSuccessModal(data.donation_id);
+                    } else {
+                        alert('Error recording donation: ' + data.error);
+                        submitButton.disabled = false;
+                        submitButton.textContent = 'Donate Now';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error recording donation');
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Donate Now';
+                });
+            }
+        });
+
+        // Close modal if clicked outside
+        window.onclick = function(event) {
+            const donationModal = document.getElementById('donationModal');
+            const successModal = document.getElementById('successModal');
+            
+            if (event.target == donationModal) {
+                closeModal();
+            }
+            if (event.target == successModal) {
+                closeSuccessModal();
+            }
+        }
+    </script>
+</body>
+</html>
